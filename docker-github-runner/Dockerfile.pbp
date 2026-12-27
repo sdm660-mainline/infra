@@ -35,6 +35,10 @@ RUN DEBIAN_FRONTEND=noninteractive apt install -y \
 RUN DEBIAN_FRONTEND=noninteractive apt install -y xxd libgnutls28-dev
 # GCC Cross-compiler - needed only on x86_64 host
 #RUN DEBIAN_FRONTEND=noninteractive apt install -y gcc-aarch64-linux-gnu
+# Linux kernel rust build deps/tools
+RUN DEBIAN_FRONTEND=noninteractive apt install -y bindgen rustc rust-src \
+	rustfmt
+
 # Make clang-22 default
 RUN cd /usr/bin && ln -s ../lib/llvm-22/bin/clang clang
 RUN cd /usr/bin && ln -s ../lib/llvm-22/bin/lld lld
