@@ -1,2 +1,7 @@
-#!/bin/sh
-docker build -t actions-runner -f Dockerfile.x64 .
+#!/bin/bash
+DOCKER_GID=$( grep docker /etc/group | cut -d ':' -f 3 )
+docker build \
+	--build-arg docker_gid=$DOCKER_GID \
+	-t actions-runner \
+	-f Dockerfile.x64 \
+	.

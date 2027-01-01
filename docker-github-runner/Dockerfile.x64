@@ -5,10 +5,22 @@ FROM ubuntu:26.04
 COPY yandex.sources /etc/apt/sources.list.d/
 #COPY unet-by.sources /etc/apt/sources.list.d/
 RUN rm /etc/apt/sources.list.d/ubuntu.sources
+COPY docker.sources /etc/apt/sources.list.d/
+
+# update to latest packages at the time of image build
+RUN DEBIAN_FRONTEND=noninteractive apt update
+RUN DEBIAN_FRONTEND=noninteractive apt -y upgrade
+
+# # Install official docker-cli package for container to be able to use docker client
+RUN DEBIAN_FRONTEND=noninteractive apt install -y ca-certificates curl
+RUN install -m 0755 -d /etc/apt/keyrings
+RUN curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+RUN chmod a+r /etc/apt/keyrings/docker.asc
+RUN DEBIAN_FRONTEND=noninteractive apt update && apt install -y docker-ce-cli
 
 # Linux build deps
-RUN DEBIAN_FRONTEND=noninteractive apt update && apt -y upgrade && \
-	apt install -y bc bison build-essential device-tree-compiler \
+RUN DEBIAN_FRONTEND=noninteractive apt install -y \
+	bc bison build-essential device-tree-compiler \
 	flex git kmod libncurses-dev libssl-dev python3 pahole libicu-dev \
 	zstd bsdmainutils diffutils elfutils kmod linux-headers-generic \
 	libelf-dev clang-22 lld-22
@@ -26,6 +38,7 @@ RUN DEBIAN_FRONTEND=noninteractive apt install -y gcc-aarch64-linux-gnu
 # Linux kernel rust build deps/tools
 RUN DEBIAN_FRONTEND=noninteractive apt install -y bindgen rustc rust-src \
 	rustfmt
+
 # Make clang-22 default
 RUN cd /usr/bin && ln -s ../lib/llvm-22/bin/clang clang
 RUN cd /usr/bin && ln -s ../lib/llvm-22/bin/lld lld
@@ -37,6 +50,10 @@ RUN useradd -c "GitHub actions runner user" \
 	--home-dir /home/runner --no-create-home \
 	--groups developers --no-user-group \
 	--shell /bin/bash --uid 10001 runner
+# to be able to access docker socket
+ARG docker_gid
+RUN groupadd --gid $docker_gid docker
+RUN gpasswd -a runner docker
 
 # copy and extract actions-runner application
 WORKDIR /opt/runner
