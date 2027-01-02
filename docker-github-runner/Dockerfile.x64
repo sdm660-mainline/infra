@@ -45,9 +45,10 @@ RUN cd /usr/bin && ln -s ../lib/llvm-22/bin/lld lld
 RUN cd /usr/bin && ln -s ../lib/llvm-22/bin/ld.lld ld.lld
 
 # add user & group for runner (GID & UID match the same user on host)
+ARG runner_home=/home/runner
 RUN groupadd --gid 1003 developers
 RUN useradd -c "GitHub actions runner user" \
-	--home-dir /home/runner --no-create-home \
+	--home-dir $runner_home --no-create-home \
 	--groups developers --no-user-group \
 	--shell /bin/bash --uid 10001 runner
 # to be able to access docker socket
@@ -92,7 +93,7 @@ COPY .runner                 /opt/runner/
 RUN chown runner:developers  /opt/runner/.*
 
 # final steps
-VOLUME [ "/home/runner" ]
+VOLUME [ "$runner_home" ]
 
 ENV RUNNER_MANUALLY_TRAP_SIG=1
 ENV ACTIONS_RUNNER_RETURN_VERSION_DEPRECATED_EXIT_CODE=1
