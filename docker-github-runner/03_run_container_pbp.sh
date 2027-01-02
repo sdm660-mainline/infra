@@ -2,7 +2,6 @@
 docker container run \
     --detach \
     --restart unless-stopped \
-    --tty \
     --privileged \
     --name="actions-runner" \
     --cpuset-cpus="0,1,2,3,4" \

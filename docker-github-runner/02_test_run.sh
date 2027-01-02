@@ -6,7 +6,6 @@ docker container run \
 	--privileged \
 	--rm \
 	--name="test-runner" \
-	--privileged \
 	--mount type=bind,src=/storage/runner,dst=/home/runner \
 	--volume /dev:/dev \
 	--volume /run/docker.sock:/run/docker.sock \
