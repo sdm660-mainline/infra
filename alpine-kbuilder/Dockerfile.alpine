@@ -1,8 +1,10 @@
 FROM alpine:3.25
 
 # Local repositories mirror to speed up things (can be switched to yandex mirrors)
-RUN echo "http://192.168.20.3/alpine/v3.25/main" > /etc/apk/repositories
-RUN echo "http://192.168.20.3/alpine/v3.25/community" >> /etc/apk/repositories
+#RUN echo "http://192.168.20.3/alpine/v3.25/main" > /etc/apk/repositories
+#RUN echo "http://192.168.20.3/alpine/v3.25/community" >> /etc/apk/repositories
+RUN echo "http://mirror.yandex.ru/mirrors/alpine/v3.25/main" > /etc/apk/repositories
+RUN echo "http://mirror.yandex.ru/mirrors/alpine/v3.25/community" >> /etc/apk/repositories
 RUN apk update
 RUN apk upgrade -a
 
